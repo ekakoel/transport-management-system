@@ -13,13 +13,16 @@ class DummyTransportServiceSeeder extends Seeder
     {
         $driver = DB::table('drivers')->orderBy('id')->first();
         $vehicle = DB::table('vehicles')->orderBy('id')->first();
+        $vehicleModel = $vehicle
+            ? DB::table('vehicle_models')->where('legacy_vehicle_id', $vehicle->id)->first()
+            : null;
         $user = DB::table('users')->where('is_active', 1)->orderBy('id')->first();
         $contact = DB::table('emergency_contacts')
             ->where('is_active', 1)
             ->orderByDesc('is_default')
             ->first();
 
-        if (!$driver || !$vehicle) {
+        if (!$driver || !$vehicle || !$vehicleModel) {
             throw new \RuntimeException(
                 'Data driver atau kendaraan belum tersedia. Tambahkan keduanya terlebih dahulu.'
             );
@@ -131,7 +134,7 @@ class DummyTransportServiceSeeder extends Seeder
                     ->value('id');
                 if (! $vehicleUnitId) {
                     $vehicleUnitId = DB::table('vehicle_units')->insertGetId([
-                        'vehicle_model_id' => $vehicle->id,
+                        'vehicle_model_id' => $vehicleModel->id,
                         'plate_number' => $plateNumber,
                         'plate_number_normalized' => $normalizedPlate,
                         'status' => 'Available',
@@ -152,7 +155,7 @@ class DummyTransportServiceSeeder extends Seeder
                     'service_date' => $date->toDateString(),
                     'service_end_date' => $date->toDateString(),
                     'plate_number' => $plateNumber,
-                    'vehicle_model_id' => $vehicle->id,
+                    'vehicle_model_id' => $vehicleModel->id,
                     'vehicle_unit_id' => $vehicleUnitId,
                     'start_time' => $sample['start'] . ':00',
                     'end_time' => $sample['end'] . ':00',
