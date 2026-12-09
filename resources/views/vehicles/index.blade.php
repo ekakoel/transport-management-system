@@ -414,7 +414,7 @@
                     <div class="tms-info-item">
                         <span class="tms-info-label">Total kendaraan</span>
                         <strong class="tms-info-value">{{ number_format($vehicleStats['total']) }}</strong>
-                        <span class="tms-info-description">Kendaraan yang dimiliki perusahaan.</span>
+                        <span class="tms-info-description">Unit kendaraan fisik yang terdaftar.</span>
                     </div>
                     <div class="tms-info-item">
                         <span class="tms-info-label">Available</span>
