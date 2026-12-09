@@ -32,7 +32,7 @@ return new class extends Migration
         $legacyVehicles = DB::table('vehicles')->orderBy('id')->get();
         foreach ($legacyVehicles as $legacyVehicle) {
             $normalizedName = strtoupper(preg_replace('/\s+/', ' ', trim($legacyVehicle->name)));
-            $key = $normalizedName . '|' . (int) $legacyVehicle->capacity;
+            $key = $normalizedName;
 
             if (! isset($modelMap[$key])) {
                 $modelMap[$key] = DB::table('vehicle_models')->insertGetId([
