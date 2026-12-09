@@ -129,7 +129,7 @@ class ReservationController extends Controller
             'isOwner' => $isOwner,
             'canEditReservation' => $this->canEditReservation($request, $reservation),
             'drivers' => $isAdmin ? Driver::where('is_active', 1)->orderBy('name')->get() : collect(),
-            'vehicles' => $isAdmin ? Vehicle::where('status', 'Available')->orderBy('name')->get() : collect(),
+            'vehicles' => $isAdmin ? Vehicle::with('vehicleModel.units')->where('status', 'Available')->orderBy('name')->get() : collect(),
             'defaultEmergencyContact' => $isAdmin ? EmergencyContact::activeDefault() : null,
         ]);
     }
