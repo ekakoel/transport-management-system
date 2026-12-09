@@ -45,10 +45,18 @@ CREATE TABLE IF NOT EXISTS vehicles (
 
 
 CREATE TABLE IF NOT EXISTS vehicle_models (
- id BIGINT UNSIGNED PRIMARY KEY, name VARCHAR(150) NOT NULL,
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, legacy_vehicle_id BIGINT UNSIGNED NOT NULL UNIQUE, name VARCHAR(150) NOT NULL,
  capacity SMALLINT UNSIGNED NOT NULL DEFAULT 4,
  status VARCHAR(30) NOT NULL DEFAULT 'Available', notes TEXT NULL,
- created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL
+ created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL,
+ CONSTRAINT fk_vehicle_models_legacy_vehicle FOREIGN KEY(legacy_vehicle_id) REFERENCES vehicles(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS vehicle_model_legacy_map (
+ legacy_vehicle_id BIGINT UNSIGNED PRIMARY KEY, vehicle_model_id BIGINT UNSIGNED NOT NULL,
+ INDEX idx_vehicle_model_legacy_model(vehicle_model_id),
+ CONSTRAINT fk_vehicle_model_legacy_vehicle FOREIGN KEY(legacy_vehicle_id) REFERENCES vehicles(id),
+ CONSTRAINT fk_vehicle_model_legacy_model FOREIGN KEY(vehicle_model_id) REFERENCES vehicle_models(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS vehicle_units (
