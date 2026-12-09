@@ -264,7 +264,7 @@ class TmsController extends Controller
         if ($conflictErrors) return back()->withInput()->withErrors($conflictErrors);
 
         $rawToken = Str::random(64);
-        $service = DB::transaction(function () use ($data, $stops, $rawToken, $request, $contact, $startTime, $endTime, $vehicleUnit) {
+        $service = DB::transaction(function () use ($data, $stops, $rawToken, $request, $contact, $startTime, $endTime, $vehicleUnit, $vehicle) {
             $service = TransportService::create([
                 'service_code' => 'TMS-' . now('Asia/Makassar')->format('ymd') . '-' . Str::upper(Str::random(5)),
                 'customer_name' => $data['customer_name'] ?? null,
