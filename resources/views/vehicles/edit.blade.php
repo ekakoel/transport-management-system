@@ -123,6 +123,15 @@
                         <span class="tms-info-description">Kapasitas penumpang.</span>
                     </div>
                     <div class="tms-info-item">
+                        <span class="tms-info-label">Unit / Nomor Polisi</span>
+                        @forelse ($vehicleUnits as $unit)
+                            <strong class="tms-info-value">{{ $unit->plate_number }}</strong>
+                            <span class="tms-info-description">{{ $unit->status }}</span>
+                        @empty
+                            <span class="tms-info-description">Belum ada unit. Plat akan ditambahkan otomatis saat SPK dibuat.</span>
+                        @endforelse
+                    </div>
+                    <div class="tms-info-item">
                         <span class="tms-info-label">Status</span>
                         <strong class="tms-info-value">{{ $vehicle->status }}</strong>
                         <span class="tms-info-description">Status operasional saat ini.</span>
