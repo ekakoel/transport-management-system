@@ -233,7 +233,7 @@ class TmsController extends Controller
             'service_end_date' => 'required|date|after_or_equal:service_date',
             'driver_id' => 'required|exists:drivers,id',
             'vehicle_id' => 'required|exists:vehicles,id',
-            'plate_number' => 'required|string|max:30',
+            'plate_number' => ['required', 'string', 'max:30', 'not_regex:/^\s*$/'],
             'notes' => 'nullable|string|max:2000',
             'stops' => 'required|array|min:1|max:40',
             'stops.*.name' => 'required|string|max:150',
@@ -255,7 +255,8 @@ class TmsController extends Controller
         $startTime = collect($stops)->min('visit_time');
         $endTime = collect($stops)->max('visit_time');
         $driverConflict = ScheduleConflict::findDriverConflict((int) $data['driver_id'], $data['service_date'], $data['service_end_date'], $startTime, $endTime);
-        $vehicleUnit = VehicleUnit::resolveForModel((int) $data['vehicle_id'], $data['plate_number']);
+        $vehicle = Vehicle::where('status', 'Available')->findOrFail($data['vehicle_id']);
+        $vehicleUnit = VehicleUnit::resolveForModel((int) $vehicle->id, $data['plate_number']);
         $vehicleConflict = ScheduleConflict::findVehicleConflict((int) $vehicleUnit->id, $data['service_date'], $data['service_end_date'], $startTime, $endTime);
         $conflictErrors = [];
         if ($driverConflict) $conflictErrors['driver_id'] = 'Driver sudah memiliki jadwal pada ' . ScheduleConflict::describe($driverConflict) . ' (' . $driverConflict->service_code . ').';
