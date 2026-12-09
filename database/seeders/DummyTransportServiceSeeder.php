@@ -124,6 +124,21 @@ class DummyTransportServiceSeeder extends Seeder
 
                 $date = Carbon::today()->addDays($sample['day']);
                 $now = now();
+                $plateNumber = 'DK 1234 ABC';
+                $normalizedPlate = 'DK1234ABC';
+                $vehicleUnitId = DB::table('vehicle_units')
+                    ->where('plate_number_normalized', $normalizedPlate)
+                    ->value('id');
+                if (! $vehicleUnitId) {
+                    $vehicleUnitId = DB::table('vehicle_units')->insertGetId([
+                        'vehicle_model_id' => $vehicle->id,
+                        'plate_number' => $plateNumber,
+                        'plate_number_normalized' => $normalizedPlate,
+                        'status' => 'Available',
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
+                }
 
                 $serviceId = DB::table('transport_services')
                     ->where('service_code', $sample['code'])
@@ -136,7 +151,9 @@ class DummyTransportServiceSeeder extends Seeder
                     'service_type_id' => $types[$sample['type']],
                     'service_date' => $date->toDateString(),
                     'service_end_date' => $date->toDateString(),
-                    'plate_number' => 'DK 1234 ABC',
+                    'plate_number' => $plateNumber,
+                    'vehicle_model_id' => $vehicle->id,
+                    'vehicle_unit_id' => $vehicleUnitId,
                     'start_time' => $sample['start'] . ':00',
                     'end_time' => $sample['end'] . ':00',
                     'notes' => $sample['notes'],
