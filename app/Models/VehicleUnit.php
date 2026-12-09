@@ -23,6 +23,9 @@ class VehicleUnit extends Model
     {
         $plate = strtoupper(trim($plateNumber));
         $normalized = strtoupper(preg_replace('/\s+/', '', $plate));
+        if ($normalized === '') {
+            throw ValidationException::withMessages(['plate_number' => 'Nomor polisi wajib diisi.']);
+        }
 
         $unit = static::where('plate_number_normalized', $normalized)->first();
 
