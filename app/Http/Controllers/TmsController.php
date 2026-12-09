@@ -208,7 +208,7 @@ class TmsController extends Controller
     {
         return view('services.create', [
             'drivers' => Driver::where('is_active', 1)->orderBy('name')->get(),
-            'vehicles' => Vehicle::where('status', 'Available')->orderBy('name')->get(),
+            'vehicles' => Vehicle::with('vehicleModel.units')->where('status', 'Available')->orderBy('name')->get(),
             'types' => ServiceType::where('is_active', 1)->orderBy('name')->get(),
             'defaultEmergencyContact' => EmergencyContact::activeDefault(),
             'reservationUsers' => User::where('role', 'reservation')->where('is_active', 1)->orderBy('name')->get()
@@ -619,7 +619,7 @@ class TmsController extends Controller
     }
     public function vehicles(Request $request)
     {
-        $vehicles = Vehicle::orderBy('name')->paginate(20)->withQueryString();
+        $vehicles = Vehicle::with('vehicleModel.units')->orderBy('name')->paginate(20)->withQueryString();
         $companyVehicles = Vehicle::query();
         $vehicleStatusCounts = (clone $companyVehicles)
             ->selectRaw('status, COUNT(*) as aggregate')
@@ -746,7 +746,6 @@ class TmsController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:150',
-            'ownership_type' => ['required', Rule::in(['Company', 'Vendor'])],
             'capacity' => 'required|integer|min:1|max:100',
             'status' => ['required', Rule::in(['Available', 'Assigned', 'Maintenance', 'Inactive'])],
             'notes' => 'nullable|string|max:1000',
