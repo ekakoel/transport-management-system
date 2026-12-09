@@ -362,8 +362,8 @@
                         <select id="vehicle_id" name="vehicle_id" required>
                             <option value="">Pilih kendaraan</option>
                             @foreach ($vehicles as $v)
-                                <option value="{{ $v->id }}" @selected(old('vehicle_id') == $v->id)>
-                                {{ $v->name }} ({{ $v->ownership_type === 'Vendor' ? 'Vendor' : 'Perusahaan' }}, {{ $v->capacity }} pax)
+                                <option value="{{ $v->id }}" data-plates="{{ $v->vehicleModel?->units?->pluck('plate_number')->implode('|') }}" @selected(old('vehicle_id') == $v->id)>
+                                {{ $v->name }} ({{ $v->capacity }} pax · {{ $v->vehicleModel?->units?->count() ?? 0 }} unit)
                                 </option>
                             @endforeach
                         </select>
@@ -374,8 +374,10 @@
 
                     <div class="service-create-field">
                         <label for="plate_number">Nomor Polisi <span>*</span></label>
-                        <input id="plate_number" name="plate_number" type="text" maxlength="30"
-                            value="{{ old('plate_number') }}" placeholder="Contoh: DK 1234 ABC" required>
+                        <input id="plate_number" name="plate_number" type="text" list="vehiclePlateOptions" maxlength="30"
+                            value="{{ old('plate_number') }}" placeholder="Pilih plat terdaftar atau ketik plat baru" required>
+                        <datalist id="vehiclePlateOptions"></datalist>
+                        <small class="service-create-help">Plat baru otomatis didaftarkan ke model kendaraan yang dipilih.</small>
                         @error('plate_number')
                             <small class="service-create-error">{{ $message }}</small>
                         @enderror
