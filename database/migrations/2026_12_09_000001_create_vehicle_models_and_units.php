@@ -29,6 +29,8 @@ return new class extends Migration
         });
 
         $modelMap = [];
+        $modelStatuses = [];
+        $statusPriority = ['Inactive' => 0, 'Assigned' => 1, 'Maintenance' => 2, 'Available' => 3];
         $legacyVehicles = DB::table('vehicles')->orderBy('id')->get();
         foreach ($legacyVehicles as $legacyVehicle) {
             $normalizedName = strtoupper(preg_replace('/\s+/', ' ', trim($legacyVehicle->name)));
@@ -44,6 +46,10 @@ return new class extends Migration
                     'created_at' => $legacyVehicle->created_at,
                     'updated_at' => $legacyVehicle->updated_at,
                 ]);
+                $modelStatuses[$key] = $legacyVehicle->status;
+            } elseif (($statusPriority[$legacyVehicle->status] ?? 0) > ($statusPriority[$modelStatuses[$key]] ?? 0)) {
+                $modelStatuses[$key] = $legacyVehicle->status;
+                DB::table('vehicle_models')->where('id', $modelMap[$key])->update(['status' => $legacyVehicle->status]);
             }
 
             DB::table('vehicle_model_legacy_map')->insert([
