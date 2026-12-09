@@ -621,12 +621,13 @@ class TmsController extends Controller
     public function vehicles(Request $request)
     {
         $vehicles = VehicleModel::with('units')->orderBy('name')->paginate(20)->withQueryString();
-        $vehicleStatusCounts = VehicleUnit::query()
-            ->join('vehicle_models', 'vehicle_models.id', '=', 'vehicle_units.vehicle_model_id')
-            ->selectRaw('vehicle_models.status as vehicle_status, COUNT(vehicle_units.id) as aggregate')
+        $vehicleStatusCounts = VehicleModel::query()
+            ->leftJoin('vehicle_units', 'vehicle_units.vehicle_model_id', '=', 'vehicle_models.id')
+            ->selectRaw('vehicle_models.status as vehicle_status, COUNT(COALESCE(vehicle_units.id, vehicle_models.id)) as aggregate')
             ->groupBy('vehicle_models.status')
             ->pluck('aggregate', 'vehicle_status');
-        $totalVehicles = VehicleUnit::count();
+        // A model without a registered plate is still counted once in the fleet summary.
+        $totalVehicles = (int) $vehicleStatusCounts->sum();
         $maintenanceVehicles = (int) ($vehicleStatusCounts['Maintenance'] ?? 0);
         $inactiveVehicles = (int) ($vehicleStatusCounts['Inactive'] ?? 0);
         $today = now('Asia/Makassar')->toDateString();
