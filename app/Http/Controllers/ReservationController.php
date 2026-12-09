@@ -9,6 +9,7 @@ use App\Models\ServiceType;
 use App\Models\Spk;
 use App\Models\TransportService;
 use App\Models\Vehicle;
+use App\Models\VehicleUnit;
 use App\Support\ScheduleConflict;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -296,6 +297,7 @@ class ReservationController extends Controller
 
         $driver = Driver::where('is_active', 1)->findOrFail($data['driver_id']);
         $vehicle = Vehicle::where('status', 'Available')->findOrFail($data['vehicle_id']);
+        $vehicleUnit = VehicleUnit::resolveForModel((int) $vehicle->id, $data['plate_number']);
         $start = $reservation->service_date->toDateString();
         $end = $reservation->service_end_date->toDateString();
 
@@ -321,14 +323,14 @@ class ReservationController extends Controller
 
         // Validasi bentrok memakai rentang jam itinerary, bukan seluruh tanggal.
         $driverConflict = ScheduleConflict::findDriverConflict($driver->id, $start, $end, $startTime, $endTime);
-        $vehicleConflict = ScheduleConflict::findVehicleConflict($vehicle->id, $start, $end, $startTime, $endTime);
+        $vehicleConflict = ScheduleConflict::findVehicleConflict($vehicleUnit->id, $start, $end, $startTime, $endTime);
         $conflictErrors = [];
         if ($driverConflict) $conflictErrors['driver_id'] = 'Driver sudah memiliki jadwal pada ' . ScheduleConflict::describe($driverConflict) . ' (' . $driverConflict->service_code . ').';
         if ($vehicleConflict) $conflictErrors['vehicle_id'] = 'Kendaraan sudah memiliki jadwal pada ' . ScheduleConflict::describe($vehicleConflict) . ' (' . $vehicleConflict->service_code . ').';
         if ($conflictErrors) return back()->withInput()->withErrors($conflictErrors);
 
         $rawToken = Str::random(64);
-        $service = DB::transaction(function () use ($reservation, $data, $request, $rawToken, $start, $end, $startTime, $endTime, $contact) {
+        $service = DB::transaction(function () use ($reservation, $data, $request, $rawToken, $start, $end, $startTime, $endTime, $contact, $vehicleUnit) {
             $locked = Reservation::whereKey($reservation->id)->lockForUpdate()->firstOrFail();
             abort_unless($locked->status === 'Pending', 422, 'Reservasi ini sudah diproses.');
 
@@ -346,7 +348,9 @@ class ReservationController extends Controller
                 'notes' => trim(($locked->notes ?? '') . (($data['admin_notes'] ?? '') ? "\nAdmin: " . $data['admin_notes'] : '')),
                 'driver_id' => $data['driver_id'],
                 'vehicle_id' => $data['vehicle_id'],
-                'plate_number' => $data['plate_number'],
+                'vehicle_model_id' => $data['vehicle_id'],
+                'vehicle_unit_id' => $vehicleUnit->id,
+                'plate_number' => $vehicleUnit->plate_number,
                 'status' => 'Published',
                 'created_by' => $request->user()->id,
             ]);
