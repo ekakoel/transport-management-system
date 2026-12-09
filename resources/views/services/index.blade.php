@@ -243,7 +243,8 @@
                                                             onsubmit="return confirm('Hapus layanan {{ $s->service_code }}? Data SPK, tamu, dan itinerary terkait akan ikut dihapus. Data reservasi tetap disimpan.');">
                                                             @csrf
                                                             @method('DELETE')
-                                                            <button type="submit" class="services-delete-btn"
+                                                            <button type="submit" class="service-reject-btn"
+                                                                style="min-height:32px;padding:0 10px;font-size:10px;border-radius:7px;"
                                                                 aria-label="Hapus {{ $s->service_code }}">
                                                                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                                                                     <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"
