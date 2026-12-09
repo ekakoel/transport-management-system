@@ -3381,6 +3381,33 @@ body {
     height: 14px;
 }
 
+.services-delete-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 10px;
+    border: 1px solid #f4c8cd;
+    border-radius: 7px;
+    background: #fff5f5;
+    color: #c53b4a;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.services-delete-btn:hover {
+    background: #ffe8ea;
+    border-color: #e9aab2;
+}
+
+.services-delete-btn svg {
+    width: 13px;
+    height: 13px;
+}
+
 .services-empty-state {
     display: flex;
     flex-direction: column;
