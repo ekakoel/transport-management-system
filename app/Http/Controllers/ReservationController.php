@@ -330,7 +330,7 @@ class ReservationController extends Controller
         if ($conflictErrors) return back()->withInput()->withErrors($conflictErrors);
 
         $rawToken = Str::random(64);
-        $service = DB::transaction(function () use ($reservation, $data, $request, $rawToken, $start, $end, $startTime, $endTime, $contact, $vehicleUnit) {
+        $service = DB::transaction(function () use ($reservation, $data, $request, $rawToken, $start, $end, $startTime, $endTime, $contact, $vehicleUnit, $vehicle) {
             $locked = Reservation::whereKey($reservation->id)->lockForUpdate()->firstOrFail();
             abort_unless($locked->status === 'Pending', 422, 'Reservasi ini sudah diproses.');
 
