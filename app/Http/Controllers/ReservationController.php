@@ -284,7 +284,7 @@ class ReservationController extends Controller
             'order_number' => ['nullable', 'string', 'max:100'],
             'driver_id' => ['required', 'exists:drivers,id'],
             'vehicle_id' => ['required', 'exists:vehicles,id'],
-            'plate_number' => ['required', 'string', 'max:30'],
+            'plate_number' => ['required', 'string', 'max:30', 'not_regex:/^\s*$/'],
             'admin_notes' => ['nullable', 'string', 'max:3000'],
         ]);
 
