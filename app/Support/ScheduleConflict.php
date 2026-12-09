@@ -50,7 +50,7 @@ class ScheduleConflict
             $serviceEndDate,
             $startTime,
             $endTime,
-            fn ($query) => $query->where('vehicle_id', $vehicleId)
+            fn ($query) => $query->where('vehicle_unit_id', $vehicleId)
         );
     }
 
