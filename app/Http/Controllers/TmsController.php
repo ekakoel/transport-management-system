@@ -48,7 +48,7 @@ class TmsController extends Controller
             ->whereDate('service_date', '<=', $today)
             ->whereDate('service_end_date', '>=', $today)
             ->whereIn('status', ['Published', 'In Progress'])
-            ->get(['id', 'status', 'driver_id', 'vehicle_id', 'plate_number']);
+            ->get(['id', 'status', 'driver_id', 'vehicle_id', 'vehicle_unit_id', 'plate_number']);
 
         $todayActiveServiceCount = $todayActiveServices->count();
         $todayInProgressServiceCount = $todayActiveServices->where('status', 'In Progress')->count();
@@ -57,7 +57,7 @@ class TmsController extends Controller
                 || $service->vehicle_id === null
                 || blank($service->plate_number))
             ->count();
-        $activeVehicleCount = $todayActiveServices->pluck('vehicle_id')->filter()->unique()->count();
+        $activeVehicleCount = $todayActiveServices->pluck('vehicle_unit_id')->filter()->unique()->count();
         $activeDriverCount = $todayActiveServices->pluck('driver_id')->filter()->unique()->count();
 
         return view('dashboard', [
@@ -630,7 +630,7 @@ class TmsController extends Controller
         $inactiveVehicles = (int) ($vehicleStatusCounts['Inactive'] ?? 0);
         $today = now('Asia/Makassar')->toDateString();
         $assignedTodayCount = TransportService::query()
-            ->whereNotNull('vehicle_id')
+            ->whereNotNull('vehicle_unit_id')
             ->whereDate('service_date', '<=', $today)
             ->whereDate('service_end_date', '>=', $today)
             ->whereNotIn('status', ['Cancelled', 'Expired', 'Completed'])
@@ -638,7 +638,7 @@ class TmsController extends Controller
                 $query->whereNotIn('status', ['Maintenance', 'Inactive']);
             })
             ->distinct()
-            ->count('vehicle_id');
+            ->count('vehicle_unit_id');
         $vehicleStats = [
             'total' => $totalVehicles,
             'Available' => max(0, $totalVehicles - $assignedTodayCount - $maintenanceVehicles - $inactiveVehicles),
@@ -686,7 +686,8 @@ class TmsController extends Controller
 
             for ($date = $start->copy(); $date->lte($end); $date->addDay()) {
                 $calendarEvents[$date->format('Y-m-d')][] = [
-                    'vehicle_id' => $service->vehicle_unit_id ?? $service->vehicle_id,
+                    'vehicle_id' => $service->vehicle_id,
+                    'vehicle_unit_id' => $service->vehicle_unit_id ?? null,
                     'vehicle' => $service->vehicle?->name ?? 'Kendaraan',
                     'plate' => $service->plate_number ?? '-',
                     'type' => $service->serviceType?->name ?? 'Layanan',
@@ -707,7 +708,7 @@ class TmsController extends Controller
 
         $vehicleCalendarCounts = [];
         foreach ($calendarEvents as $events) {
-            foreach (array_unique(array_column($events, 'vehicle_id')) as $vehicleId) {
+            foreach (array_unique(array_filter(array_column($events, 'vehicle_unit_id'))) as $vehicleId) {
                 $vehicleCalendarCounts[$vehicleId] = ($vehicleCalendarCounts[$vehicleId] ?? 0) + 1;
             }
         }
