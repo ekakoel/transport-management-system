@@ -356,7 +356,7 @@
                                     <select id="vehicle_id" name="vehicle_id" required>
                                         <option value="">Pilih kendaraan</option>
                                         @foreach ($vehicles as $vehicle)
-                                            <option value="{{ $vehicle->id }}" data-plates="{{ $vehicle->vehicleModel?->units?->pluck('plate_number')->implode('|') }}" @selected(old('vehicle_id') == $vehicle->id)>{{ $vehicle->name }} ({{ $vehicle->capacity }} seat · {{ $vehicle->vehicleModel?->units?->count() ?? 0 }} unit)
+                                            <option value="{{ $vehicle->legacy_vehicle_id }}" data-plates="{{ $vehicle->units?->pluck('plate_number')->implode('|') }}" @selected(old('vehicle_id') == $vehicle->id)>{{ $vehicle->name }} ({{ $vehicle->capacity }} seat · {{ $vehicle->units?->count() ?? 0 }} unit)
                                             </option>
                                         @endforeach
                                     </select>
