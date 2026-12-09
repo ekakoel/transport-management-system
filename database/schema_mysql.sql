@@ -38,10 +38,28 @@ CREATE TABLE IF NOT EXISTS drivers (
 
 CREATE TABLE IF NOT EXISTS vehicles (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(150) NOT NULL,
- ownership_type VARCHAR(20) NOT NULL DEFAULT 'Company',
  capacity SMALLINT UNSIGNED NOT NULL DEFAULT 4,
  status VARCHAR(30) NOT NULL DEFAULT 'Available', notes TEXT NULL,
  created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL, INDEX idx_vehicles_status(status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE IF NOT EXISTS vehicle_models (
+ id BIGINT UNSIGNED PRIMARY KEY, name VARCHAR(150) NOT NULL,
+ capacity SMALLINT UNSIGNED NOT NULL DEFAULT 4,
+ status VARCHAR(30) NOT NULL DEFAULT 'Available', notes TEXT NULL,
+ created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS vehicle_units (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ vehicle_model_id BIGINT UNSIGNED NOT NULL,
+ plate_number VARCHAR(30) NOT NULL,
+ plate_number_normalized VARCHAR(30) NOT NULL UNIQUE,
+ status VARCHAR(30) NOT NULL DEFAULT 'Available',
+ created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL,
+ INDEX idx_vehicle_units_model(vehicle_model_id),
+ CONSTRAINT fk_vehicle_units_model FOREIGN KEY(vehicle_model_id) REFERENCES vehicle_models(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS service_types (
@@ -62,6 +80,7 @@ CREATE TABLE IF NOT EXISTS transport_services (
  customer_name VARCHAR(150) NOT NULL, customer_phone VARCHAR(40) NULL,
  service_type_id BIGINT UNSIGNED NOT NULL, service_date DATE NOT NULL, service_end_date DATE NOT NULL,
  plate_number VARCHAR(30) NULL,
+ vehicle_model_id BIGINT UNSIGNED NULL, vehicle_unit_id BIGINT UNSIGNED NULL,
  start_time TIME NULL, end_time TIME NULL,
  notes TEXT NULL, driver_id BIGINT UNSIGNED NOT NULL, vehicle_id BIGINT UNSIGNED NOT NULL,
  status VARCHAR(30) NOT NULL DEFAULT 'Draft', created_by BIGINT UNSIGNED NULL,
@@ -69,9 +88,12 @@ CREATE TABLE IF NOT EXISTS transport_services (
  INDEX idx_service_dates(service_date,service_end_date), INDEX idx_service_status(status),
  INDEX idx_service_driver_dates(driver_id,service_date,service_end_date),
  INDEX idx_service_vehicle_dates(vehicle_id,service_date,service_end_date),
+ INDEX idx_service_vehicle_unit(vehicle_unit_id),
  CONSTRAINT fk_services_type FOREIGN KEY(service_type_id) REFERENCES service_types(id),
  CONSTRAINT fk_services_driver FOREIGN KEY(driver_id) REFERENCES drivers(id),
  CONSTRAINT fk_services_vehicle FOREIGN KEY(vehicle_id) REFERENCES vehicles(id),
+ CONSTRAINT fk_services_vehicle_model FOREIGN KEY(vehicle_model_id) REFERENCES vehicle_models(id),
+ CONSTRAINT fk_services_vehicle_unit FOREIGN KEY(vehicle_unit_id) REFERENCES vehicle_units(id),
  CONSTRAINT fk_services_creator FOREIGN KEY(created_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
