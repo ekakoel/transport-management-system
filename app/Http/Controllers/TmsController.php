@@ -809,6 +809,105 @@ class TmsController extends Controller
 
         return redirect()->route('vehicles.index')->with('success', 'Data kendaraan berhasil diperbarui.');
     }
+    public function destroyVehicle(VehicleModel $vehicle)
+    {
+        $deleted = DB::transaction(function () use ($vehicle) {
+            $locked = VehicleModel::query()->whereKey($vehicle->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->services()->exists() || $locked->units()->whereHas('services')->exists()) {
+                return false;
+            }
+
+            $legacyIds = DB::table('vehicle_model_legacy_map')
+                ->where('vehicle_model_id', $locked->id)
+                ->pluck('legacy_vehicle_id');
+
+            $locked->units()->delete();
+            DB::table('vehicle_model_legacy_map')->where('vehicle_model_id', $locked->id)->delete();
+            $locked->delete();
+            Vehicle::whereIn('id', $legacyIds)->delete();
+
+            return true;
+        });
+
+        if (! $deleted) {
+            return back()->withErrors(['vehicle' => 'Model kendaraan tidak dapat dihapus karena sudah digunakan pada layanan.']);
+        }
+
+        return redirect()->route('vehicles.index')->with('success', 'Model kendaraan berhasil dihapus.');
+    }
+
+    public function vehicleUnits()
+    {
+        return view('vehicle-units.index', [
+            'units' => VehicleUnit::with('vehicleModel')->orderBy('plate_number')->paginate(20),
+            'vehicleModels' => VehicleModel::orderBy('name')->get(['id', 'name']),
+        ]);
+    }
+
+    public function storeVehicleUnit(Request $request)
+    {
+        $data = $request->validate([
+            'vehicle_model_id' => ['required', 'exists:vehicle_models,id'],
+            'plate_number' => ['required', 'string', 'max:30'],
+            'status' => ['required', Rule::in(['Available', 'Maintenance', 'Inactive'])],
+        ]);
+
+        $plate = strtoupper(trim($data['plate_number']));
+        $normalized = strtoupper(preg_replace('/\\s+/', '', $plate));
+        if (VehicleUnit::where('plate_number_normalized', $normalized)->exists()) {
+            return back()->withInput()->withErrors(['plate_number' => 'Nomor polisi sudah terdaftar.']);
+        }
+
+        VehicleUnit::create([
+            'vehicle_model_id' => $data['vehicle_model_id'],
+            'plate_number' => $plate,
+            'plate_number_normalized' => $normalized,
+            'status' => $data['status'],
+        ]);
+
+        return back()->with('success', 'Unit kendaraan berhasil ditambahkan.');
+    }
+
+    public function updateVehicleUnit(Request $request, VehicleUnit $unit)
+    {
+        $data = $request->validate([
+            'plate_number' => ['required', 'string', 'max:30'],
+            'status' => ['required', Rule::in(['Available', 'Maintenance', 'Inactive'])],
+        ]);
+
+        $plate = strtoupper(trim($data['plate_number']));
+        $normalized = strtoupper(preg_replace('/\\s+/', '', $plate));
+        $duplicate = VehicleUnit::where('plate_number_normalized', $normalized)
+            ->whereKeyNot($unit->id)->exists();
+        if ($duplicate) {
+            return back()->withErrors(['plate_number' => 'Nomor polisi sudah digunakan unit lain.']);
+        }
+
+        if ($unit->services()->exists() && $normalized !== $unit->plate_number_normalized) {
+            return back()->withErrors(['plate_number' => 'Nomor polisi tidak dapat diubah karena unit sudah memiliki riwayat layanan.']);
+        }
+
+        $unit->update([
+            'plate_number' => $plate,
+            'plate_number_normalized' => $normalized,
+            'status' => $data['status'],
+        ]);
+
+        return back()->with('success', 'Data unit kendaraan berhasil diperbarui.');
+    }
+
+    public function destroyVehicleUnit(VehicleUnit $unit)
+    {
+        if ($unit->services()->exists()) {
+            return back()->withErrors(['unit' => 'Unit tidak dapat dihapus karena sudah digunakan pada layanan.']);
+        }
+
+        $unit->delete();
+
+        return back()->with('success', 'Unit kendaraan berhasil dihapus.');
+    }
+
     public function types()
     {
         $types = ServiceType::orderBy('name')->get();
