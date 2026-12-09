@@ -260,7 +260,7 @@ class TmsController extends Controller
         $vehicleConflict = ScheduleConflict::findVehicleConflict((int) $vehicleUnit->id, $data['service_date'], $data['service_end_date'], $startTime, $endTime);
         $conflictErrors = [];
         if ($driverConflict) $conflictErrors['driver_id'] = 'Driver sudah memiliki jadwal pada ' . ScheduleConflict::describe($driverConflict) . ' (' . $driverConflict->service_code . ').';
-        if ($vehicleConflict) $conflictErrors['vehicle_id'] = 'Kendaraan sudah memiliki jadwal pada ' . ScheduleConflict::describe($vehicleConflict) . ' (' . $vehicleConflict->service_code . ').';
+        if ($vehicleConflict) $conflictErrors['vehicle_id'] = 'Unit ' . $vehicleUnit->plate_number . ' sudah memiliki jadwal pada ' . ScheduleConflict::describe($vehicleConflict) . ' (' . $vehicleConflict->service_code . ').';
         if ($conflictErrors) return back()->withInput()->withErrors($conflictErrors);
 
         $rawToken = Str::random(64);
@@ -273,7 +273,7 @@ class TmsController extends Controller
                 'service_type_id' => $data['service_type_id'],
                 'service_date' => $data['service_date'],
                 'service_end_date' => $data['service_end_date'],
-                'plate_number' => $data['plate_number'],
+                'plate_number' => $vehicleUnit->plate_number,
                 'start_time' => $startTime,
                 'end_time' => $endTime,
                 'notes' => $data['notes'] ?? null,
@@ -622,11 +622,12 @@ class TmsController extends Controller
     {
         $vehicles = Vehicle::with('vehicleModel.units')->orderBy('name')->paginate(20)->withQueryString();
         $companyVehicles = Vehicle::query();
-        $vehicleStatusCounts = (clone $companyVehicles)
-            ->selectRaw('status, COUNT(*) as aggregate')
-            ->groupBy('status')
+        $vehicleStatusCounts = VehicleUnit::query()
+            ->join('vehicle_models', 'vehicle_models.id', '=', 'vehicle_units.vehicle_model_id')
+            ->selectRaw('vehicle_models.status, COUNT(vehicle_units.id) as aggregate')
+            ->groupBy('vehicle_models.status')
             ->pluck('aggregate', 'status');
-        $totalVehicles = (int) (clone $companyVehicles)->count();
+        $totalVehicles = VehicleUnit::count();
         $maintenanceVehicles = (int) ($vehicleStatusCounts['Maintenance'] ?? 0);
         $inactiveVehicles = (int) ($vehicleStatusCounts['Inactive'] ?? 0);
         $today = now('Asia/Makassar')->toDateString();
@@ -709,7 +710,7 @@ class TmsController extends Controller
 
         $vehicleCalendarCounts = [];
         foreach ($calendarEvents as $events) {
-            foreach (array_unique(array_filter(array_column($events, 'vehicle_unit_id'))) as $vehicleId) {
+            foreach (array_unique(array_column($events, 'vehicle_id')) as $vehicleId) {
                 $vehicleCalendarCounts[$vehicleId] = ($vehicleCalendarCounts[$vehicleId] ?? 0) + 1;
             }
         }
