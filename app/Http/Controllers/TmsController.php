@@ -54,7 +54,7 @@ class TmsController extends Controller
         $todayInProgressServiceCount = $todayActiveServices->where('status', 'In Progress')->count();
         $incompleteTodayAssignmentCount = $todayActiveServices
             ->filter(fn ($service) => $service->driver_id === null
-                || $service->vehicle_id === null
+                || $service->vehicle_unit_id === null
                 || blank($service->plate_number))
             ->count();
         $activeVehicleCount = $todayActiveServices->pluck('vehicle_unit_id')->filter()->unique()->count();
@@ -635,7 +635,7 @@ class TmsController extends Controller
             ->whereDate('service_date', '<=', $today)
             ->whereDate('service_end_date', '>=', $today)
             ->whereNotIn('status', ['Cancelled', 'Expired', 'Completed'])
-            ->whereHas('vehicle', function ($query) {
+            ->whereHas('vehicleModel', function ($query) {
                 $query->whereNotIn('status', ['Maintenance', 'Inactive']);
             })
             ->distinct()
@@ -666,7 +666,7 @@ class TmsController extends Controller
             $vehicleColors[$vehicle->id] = $palette[$index] ?? 'hsl(' . (int) (($index * 137.508) % 360) . ', 68%, 45%)';
         }
 
-        $calendarServices = TransportService::with(['vehicle', 'serviceType', 'driver'])
+        $calendarServices = TransportService::with(['vehicle', 'vehicleModel', 'serviceType', 'driver'])
             ->whereDate('service_date', '<=', $calendarEnd->toDateString())
             ->whereDate('service_end_date', '>=', $calendarStart->toDateString())
             ->whereNotIn('status', ['Cancelled', 'Expired'])
