@@ -727,7 +727,7 @@ class TmsController extends Controller
     public function storeVehicle(Request $r)
     {
         $d = $r->validate([
-            'name' => 'required|string|max:150',
+            'name' => ['required', 'string', 'max:150', Rule::unique('vehicle_models', 'name')],
             'capacity' => 'required|integer|min:1|max:100',
             'status' => ['required', Rule::in(['Available', 'Assigned', 'Maintenance', 'Inactive'])],
             'notes' => 'nullable|string|max:1000',
@@ -747,7 +747,7 @@ class TmsController extends Controller
     public function updateVehicle(Request $request, VehicleModel $vehicle)
     {
         $data = $request->validate([
-            'name' => 'required|string|max:150',
+            'name' => ['required', 'string', 'max:150', Rule::unique('vehicle_models', 'name')->ignore($vehicle->id)],
             'capacity' => 'required|integer|min:1|max:100',
             'status' => ['required', Rule::in(['Available', 'Assigned', 'Maintenance', 'Inactive'])],
             'notes' => 'nullable|string|max:1000',
