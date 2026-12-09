@@ -21,6 +21,8 @@ class TransportService extends Model
         'notes',
         'driver_id',
         'vehicle_id',
+        'vehicle_model_id',
+        'vehicle_unit_id',
         'status',
         'created_by',
     ];
@@ -69,6 +71,11 @@ class TransportService extends Model
     public function vehicle()
     {
         return $this->belongsTo(Vehicle::class);
+    }
+
+    public function vehicleUnit()
+    {
+        return $this->belongsTo(VehicleUnit::class, 'vehicle_unit_id');
     }
 
     public function serviceType()
