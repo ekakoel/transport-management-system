@@ -105,6 +105,16 @@
                         <span>Kendaraan</span>
                     </a>
 
+                    <a href="{{ route('vehicle-units.index') }}"
+                        class="{{ request()->routeIs('vehicle-units.*') ? 'active' : '' }}"
+                        @if (request()->routeIs('vehicle-units.*')) aria-current="page" @endif title="Vehicle Units">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.8" />
+                            <path d="M7 9h10M7 13h4m-4 3h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                        </svg>
+                        <span>Vehicle Units</span>
+                    </a>
+
                     <a href="{{ route('types.index') }}" class="{{ request()->routeIs('types.*') ? 'active' : '' }}"
                         @if (request()->routeIs('types.*')) aria-current="page" @endif title="Tipe Layanan">
                         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
