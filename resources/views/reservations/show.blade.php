@@ -356,7 +356,7 @@
                                     <select id="vehicle_id" name="vehicle_id" required>
                                         <option value="">Pilih kendaraan</option>
                                         @foreach ($vehicles as $vehicle)
-                                            <option value="{{ $vehicle->id }}" @selected(old('vehicle_id') == $vehicle->id)>{{ $vehicle->name }} ({{ $vehicle->ownership_type === 'Vendor' ? 'Vendor' : 'Perusahaan' }}, {{ $vehicle->capacity }} seat)
+                                            <option value="{{ $vehicle->id }}" data-plates="{{ $vehicle->vehicleModel?->units?->pluck('plate_number')->implode('|') }}" @selected(old('vehicle_id') == $vehicle->id)>{{ $vehicle->name }} ({{ $vehicle->capacity }} seat · {{ $vehicle->vehicleModel?->units?->count() ?? 0 }} unit)
                                             </option>
                                         @endforeach
                                     </select>
@@ -366,8 +366,10 @@
                                 </div>
                                 <div class="service-create-field">
                                     <label for="plate_number">Nomor Polisi <span>*</span></label>
-                                    <input id="plate_number" name="plate_number" type="text" maxlength="30"
-                                        value="{{ old('plate_number') }}" placeholder="Contoh: DK 1234 ABC" required>
+                                    <input id="plate_number" name="plate_number" type="text" list="reservationVehiclePlateOptions" maxlength="30"
+                                        value="{{ old('plate_number') }}" placeholder="Pilih plat terdaftar atau ketik plat baru" required>
+                                    <datalist id="reservationVehiclePlateOptions"></datalist>
+                                    <small class="service-create-help">Plat baru otomatis didaftarkan ke model kendaraan yang dipilih.</small>
                                     @error('plate_number')
                                         <small class="service-create-error">{{ $message }}</small>
                                     @enderror
