@@ -766,8 +766,13 @@ class TmsController extends Controller
             'notes' => 'nullable|string|max:1000',
         ]);
 
-        $vehicle->update($data);
-        Vehicle::whereKey($vehicle->legacy_vehicle_id)->update($data);
+        DB::transaction(function () use ($vehicle, $data) {
+            $vehicle->update($data);
+            $legacyVehicleIds = DB::table('vehicle_model_legacy_map')
+                ->where('vehicle_model_id', $vehicle->id)
+                ->pluck('legacy_vehicle_id');
+            Vehicle::whereIn('id', $legacyVehicleIds)->update($data);
+        });
 
         return redirect()->route('vehicles.index')->with('success', 'Data kendaraan berhasil diperbarui.');
     }
