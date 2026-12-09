@@ -109,7 +109,7 @@ Route::middleware(['auth'])->group(function () {
         ->name('services.destroy');
 
     // Admin dan manager dapat mengelola data operasional (kecuali manajemen reservasi).
-    Route::middleware('role:admin,manager')->group(function () {
+    Route::middleware('role:admin,owner,manager')->group(function () {
         Route::get('/services/create', [TmsController::class, 'createService'])
             ->name('services.create');
         Route::post('/services', [TmsController::class, 'storeService'])
@@ -159,6 +159,22 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/vehicles/{vehicle}', [TmsController::class, 'updateVehicle'])
             ->whereNumber('vehicle')
             ->name('vehicles.update');
+
+        Route::get('/vehicle-units', [TmsController::class, 'vehicleUnits'])
+            ->name('vehicle-units.index');
+        Route::post('/vehicle-units', [TmsController::class, 'storeVehicleUnit'])
+            ->name('vehicle-units.store');
+        Route::put('/vehicle-units/{unit}', [TmsController::class, 'updateVehicleUnit'])
+            ->whereNumber('unit')
+            ->name('vehicle-units.update');
+        Route::delete('/vehicle-units/{unit}', [TmsController::class, 'destroyVehicleUnit'])
+            ->middleware('role:admin')
+            ->whereNumber('unit')
+            ->name('vehicle-units.destroy');
+        Route::delete('/vehicles/{vehicle}', [TmsController::class, 'destroyVehicle'])
+            ->middleware('role:admin')
+            ->whereNumber('vehicle')
+            ->name('vehicles.destroy');
 
         Route::get('/service-types', [TmsController::class, 'types'])
             ->name('types.index');
