@@ -819,4 +819,24 @@
             setStep(currentStep, false);
         })();
     </script>
+
+    <script>
+        (() => {
+            const select = document.getElementById('vehicle_id');
+            const options = document.getElementById('vehiclePlateOptions');
+            if (!select || !options) return;
+            const refresh = () => {
+                const selected = select.options[select.selectedIndex];
+                options.replaceChildren();
+                (selected?.dataset.plates || '').split('|').filter(Boolean).forEach((plate) => {
+                    const option = document.createElement('option');
+                    option.value = plate;
+                    options.appendChild(option);
+                });
+            };
+            select.addEventListener('change', refresh);
+            refresh();
+        })();
+    </script>
+
 @endsection
