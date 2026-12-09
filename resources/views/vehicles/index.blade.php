@@ -358,7 +358,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="4" style="text-align: center; padding: 28px;">
+                                        <td colspan="5" style="text-align: center; padding: 28px;">
                                             Belum ada kendaraan terdaftar.
                                         </td>
                                     </tr>
