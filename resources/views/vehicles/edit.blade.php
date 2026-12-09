@@ -55,21 +55,6 @@
                             </div>
 
                             <div class="service-create-field">
-                                <label for="ownership_type">Kepemilikan Kendaraan <span>*</span></label>
-                                <select id="ownership_type" name="ownership_type" required>
-                                    <option value="Company" @selected(old('ownership_type', $vehicle->ownership_type ?? 'Company') === 'Company')>
-                                        Kendaraan Perusahaan
-                                    </option>
-                                    <option value="Vendor" @selected(old('ownership_type', $vehicle->ownership_type ?? 'Company') === 'Vendor')>
-                                        Kendaraan Vendor
-                                    </option>
-                                </select>
-                                @error('ownership_type')
-                                    <small class="service-create-error">{{ $message }}</small>
-                                @enderror
-                            </div>
-
-                            <div class="service-create-field">
                                 <label for="capacity">Kapasitas Penumpang <span>*</span></label>
                                 <input id="capacity" name="capacity" type="number" min="1" max="100"
                                     value="{{ old('capacity', $vehicle->capacity) }}" placeholder="Jumlah penumpang"
@@ -131,11 +116,6 @@
                         <span class="tms-info-label">Nama kendaraan</span>
                         <strong class="tms-info-value">{{ $vehicle->name }}</strong>
                         <span class="tms-info-description">Nama atau model kendaraan.</span>
-                    </div>
-                    <div class="tms-info-item">
-                        <span class="tms-info-label">Kepemilikan</span>
-                        <strong class="tms-info-value">{{ ($vehicle->ownership_type ?? 'Company') === 'Vendor' ? 'Vendor' : 'Perusahaan' }}</strong>
-                        <span class="tms-info-description">Jenis kepemilikan kendaraan.</span>
                     </div>
                     <div class="tms-info-item">
                         <span class="tms-info-label">Kapasitas</span>
