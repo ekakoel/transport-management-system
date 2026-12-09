@@ -326,7 +326,7 @@ class ReservationController extends Controller
         $vehicleConflict = ScheduleConflict::findVehicleConflict($vehicleUnit->id, $start, $end, $startTime, $endTime);
         $conflictErrors = [];
         if ($driverConflict) $conflictErrors['driver_id'] = 'Driver sudah memiliki jadwal pada ' . ScheduleConflict::describe($driverConflict) . ' (' . $driverConflict->service_code . ').';
-        if ($vehicleConflict) $conflictErrors['vehicle_id'] = 'Kendaraan sudah memiliki jadwal pada ' . ScheduleConflict::describe($vehicleConflict) . ' (' . $vehicleConflict->service_code . ').';
+        if ($vehicleConflict) $conflictErrors['vehicle_id'] = 'Unit ' . $vehicleUnit->plate_number . ' sudah memiliki jadwal pada ' . ScheduleConflict::describe($vehicleConflict) . ' (' . $vehicleConflict->service_code . ').';
         if ($conflictErrors) return back()->withInput()->withErrors($conflictErrors);
 
         $rawToken = Str::random(64);
