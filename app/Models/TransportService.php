@@ -73,6 +73,11 @@ class TransportService extends Model
         return $this->belongsTo(Vehicle::class);
     }
 
+    public function vehicleModel()
+    {
+        return $this->belongsTo(VehicleModel::class, 'vehicle_model_id');
+    }
+
     public function vehicleUnit()
     {
         return $this->belongsTo(VehicleUnit::class, 'vehicle_unit_id');
