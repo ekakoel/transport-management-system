@@ -732,8 +732,21 @@ class TmsController extends Controller
             'status' => ['required', Rule::in(['Available', 'Assigned', 'Maintenance', 'Inactive'])],
             'notes' => 'nullable|string|max:1000',
         ]);
-        $legacyVehicle = Vehicle::create($d);
-        VehicleModel::create(['legacy_vehicle_id' => $legacyVehicle->id, 'name' => $legacyVehicle->name, 'capacity' => $legacyVehicle->capacity, 'status' => $legacyVehicle->status, 'notes' => $legacyVehicle->notes]);
+        DB::transaction(function () use ($d) {
+            $legacyVehicle = Vehicle::create($d);
+            $vehicleModel = VehicleModel::create([
+                'legacy_vehicle_id' => $legacyVehicle->id,
+                'name' => $legacyVehicle->name,
+                'capacity' => $legacyVehicle->capacity,
+                'status' => $legacyVehicle->status,
+                'notes' => $legacyVehicle->notes,
+            ]);
+
+            DB::table('vehicle_model_legacy_map')->insert([
+                'legacy_vehicle_id' => $legacyVehicle->id,
+                'vehicle_model_id' => $vehicleModel->id,
+            ]);
+        });
         return back()->with('success', 'Kendaraan disimpan.');
     }
     public function editVehicle(VehicleModel $vehicle)
