@@ -103,6 +103,11 @@ Route::middleware(['auth'])->group(function () {
         ->whereNumber('service')
         ->name('services.show');
 
+    // Penghapusan layanan hanya dapat dilakukan oleh admin.
+    Route::middleware('role:admin')->delete('/services/{service}', [TmsController::class, 'destroyService'])
+        ->whereNumber('service')
+        ->name('services.destroy');
+
     // Admin dan manager dapat mengelola data operasional (kecuali manajemen reservasi).
     Route::middleware('role:admin,manager')->group(function () {
         Route::get('/services/create', [TmsController::class, 'createService'])
