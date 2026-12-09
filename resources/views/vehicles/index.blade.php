@@ -345,7 +345,7 @@
                                 @forelse ($vehicles as $v)
                                     <tr>
                                         <td><strong>{{ $v->name }}</strong></td>
-                                        <td>{{ $v->units?->count() ?? 0 }} unit<br><small>{{ $v->vehicleModel?->units?->pluck('plate_number')->join(', ') ?: 'Belum ada unit terdaftar' }}</small></td>
+                                        <td>{{ $v->units?->count() ?? 0 }} unit<br><small>{{ $v->units?->pluck('plate_number')->join(', ') ?: 'Belum ada unit terdaftar' }}</small></td>
                                         <td>{{ $v->capacity }} pax</td>
                                         <td>
                                             <span class="badge">{{ $v->status }}</span>
