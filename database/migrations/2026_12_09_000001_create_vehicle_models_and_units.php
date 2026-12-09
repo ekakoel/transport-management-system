@@ -67,7 +67,7 @@ return new class extends Migration
         });
 
         DB::statement('UPDATE transport_services SET vehicle_model_id = vehicle_id');
-        DB::statement("UPDATE transport_services ts INNER JOIN vehicle_units vu ON vu.plate_number_normalized = UPPER(REPLACE(TRIM(ts.plate_number), ' ', '')) SET ts.vehicle_unit_id = vu.id WHERE ts.plate_number IS NOT NULL AND ts.plate_number <> ''");
+        DB::statement("UPDATE transport_services ts INNER JOIN vehicle_units vu ON vu.plate_number_normalized = UPPER(REPLACE(TRIM(ts.plate_number), ' ', '')) AND vu.vehicle_model_id = ts.vehicle_id SET ts.vehicle_unit_id = vu.id WHERE ts.plate_number IS NOT NULL AND ts.plate_number <> ''");
 
         if (Schema::hasColumn('vehicles', 'ownership_type')) {
             Schema::table('vehicles', function (Blueprint $table) {
