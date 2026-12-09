@@ -5,6 +5,7 @@
 @section('content')
     @php
         $isAdmin = in_array(strtolower((string) auth()->user()->role), ['admin', 'manager'], true);
+        $isSuperAdmin = strtolower((string) auth()->user()->role) === 'admin';
     @endphp
     <header>
         <div class="main-header">
@@ -117,7 +118,9 @@
                         [
                             'key' => 'history',
                             'title' => 'Services History',
-                            'description' => 'Layanan yang sudah berlalu. Data bersifat read-only dan tidak dapat diubah atau dihapus.',
+                            'description' => $isSuperAdmin
+                                ? 'Layanan yang sudah berlalu. Penghapusan hanya tersedia untuk admin.'
+                                : 'Layanan yang sudah berlalu. Data bersifat read-only.',
                             'services' => $historyServices,
                             'empty_title' => 'Belum ada riwayat layanan',
                             'empty_description' => 'Layanan yang sudah selesai atau terlewat akan tampil di sini.',
@@ -226,14 +229,32 @@
                                             </td>
 
                                             <td class="services-action-cell">
-                                                <a href="{{ route('services.show', $s) }}" class="services-detail-btn"
-                                                    aria-label="Detail {{ $s->service_code }}">
-                                                    Detail
-                                                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                                        <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8"
-                                                            stroke-linecap="round" stroke-linejoin="round" />
-                                                    </svg>
-                                                </a>
+                                                <div class="services-action-group">
+                                                    <a href="{{ route('services.show', $s) }}" class="services-detail-btn"
+                                                        aria-label="Detail {{ $s->service_code }}">
+                                                        Detail
+                                                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                                            <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8"
+                                                                stroke-linecap="round" stroke-linejoin="round" />
+                                                        </svg>
+                                                    </a>
+                                                    @if ($isSuperAdmin)
+                                                        <form method="POST" action="{{ route('services.destroy', $s) }}"
+                                                            onsubmit="return confirm('Hapus layanan {{ $s->service_code }}? Data SPK, tamu, dan itinerary terkait akan ikut dihapus. Data reservasi tetap disimpan.');">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit" class="services-delete-btn"
+                                                                aria-label="Hapus {{ $s->service_code }}">
+                                                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                                                    <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"
+                                                                        stroke="currentColor" stroke-width="1.7"
+                                                                        stroke-linecap="round" stroke-linejoin="round" />
+                                                                </svg>
+                                                                Hapus
+                                                            </button>
+                                                        </form>
+                                                    @endif
+                                                </div>
                                             </td>
                                         </tr>
                                     @empty
