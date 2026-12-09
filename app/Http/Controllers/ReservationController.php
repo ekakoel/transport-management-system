@@ -9,6 +9,7 @@ use App\Models\ServiceType;
 use App\Models\Spk;
 use App\Models\TransportService;
 use App\Models\Vehicle;
+use App\Models\VehicleModel;
 use App\Models\VehicleUnit;
 use App\Support\ScheduleConflict;
 use Illuminate\Http\Request;
@@ -129,7 +130,7 @@ class ReservationController extends Controller
             'isOwner' => $isOwner,
             'canEditReservation' => $this->canEditReservation($request, $reservation),
             'drivers' => $isAdmin ? Driver::where('is_active', 1)->orderBy('name')->get() : collect(),
-            'vehicles' => $isAdmin ? Vehicle::with('vehicleModel.units')->where('status', 'Available')->orderBy('name')->get() : collect(),
+            'vehicles' => $isAdmin ? VehicleModel::with('units')->where('status', 'Available')->orderBy('name')->get() : collect(),
             'defaultEmergencyContact' => $isAdmin ? EmergencyContact::activeDefault() : null,
         ]);
     }
@@ -296,7 +297,7 @@ class ReservationController extends Controller
         }
 
         $driver = Driver::where('is_active', 1)->findOrFail($data['driver_id']);
-        $vehicle = Vehicle::where('status', 'Available')->findOrFail($data['vehicle_id']);
+        $vehicle = VehicleModel::where('status', 'Available')->where('legacy_vehicle_id', $data['vehicle_id'])->firstOrFail();
         $vehicleUnit = VehicleUnit::resolveForModel((int) $vehicle->id, $data['plate_number']);
         $start = $reservation->service_date->toDateString();
         $end = $reservation->service_end_date->toDateString();
@@ -347,8 +348,8 @@ class ReservationController extends Controller
                 'end_time' => $endTime,
                 'notes' => trim(($locked->notes ?? '') . (($data['admin_notes'] ?? '') ? "\nAdmin: " . $data['admin_notes'] : '')),
                 'driver_id' => $data['driver_id'],
-                'vehicle_id' => $data['vehicle_id'],
-                'vehicle_model_id' => $data['vehicle_id'],
+                'vehicle_id' => $vehicle->legacy_vehicle_id,
+                'vehicle_model_id' => $vehicle->id,
                 'vehicle_unit_id' => $vehicleUnit->id,
                 'plate_number' => $vehicleUnit->plate_number,
                 'status' => 'Published',
