@@ -350,10 +350,16 @@
                                         <td>
                                             <span class="badge">{{ $v->status }}</span>
                                         </td>
-                                        <td>
-                                            <a href="{{ route('vehicles.edit', $v) }}" class="services-detail-btn">
-                                                Edit
-                                            </a>
+                                        <td style="white-space:nowrap">
+                                            <a href="{{ route('vehicles.edit', $v) }}" class="services-detail-btn">Edit</a>
+                                            @if (strtolower((string) auth()->user()->role) === 'admin')
+                                                <form method="POST" action="{{ route('vehicles.destroy', $v) }}" style="display:inline"
+                                                    onsubmit="return confirm('Hapus model {{ $v->name }} beserta seluruh unitnya? Penghapusan ditolak jika model sudah memiliki riwayat layanan.')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="service-reject-btn">Hapus</button>
+                                                </form>
+                                            @endif
                                         </td>
                                     </tr>
                                 @empty
