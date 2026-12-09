@@ -12,6 +12,8 @@ use App\Models\Spk;
 use App\Models\SpkEvent;
 use App\Models\TransportService;
 use App\Models\Vehicle;
+use App\Models\VehicleModel;
+use App\Models\VehicleUnit;
 use App\Models\User;
 use App\Support\DateFormatter;
 use App\Support\ScheduleConflict;
@@ -253,14 +255,15 @@ class TmsController extends Controller
         $startTime = collect($stops)->min('visit_time');
         $endTime = collect($stops)->max('visit_time');
         $driverConflict = ScheduleConflict::findDriverConflict((int) $data['driver_id'], $data['service_date'], $data['service_end_date'], $startTime, $endTime);
-        $vehicleConflict = ScheduleConflict::findVehicleConflict((int) $data['vehicle_id'], $data['service_date'], $data['service_end_date'], $startTime, $endTime);
+        $vehicleUnit = VehicleUnit::resolveForModel((int) $data['vehicle_id'], $data['plate_number']);
+        $vehicleConflict = ScheduleConflict::findVehicleConflict((int) $vehicleUnit->id, $data['service_date'], $data['service_end_date'], $startTime, $endTime);
         $conflictErrors = [];
         if ($driverConflict) $conflictErrors['driver_id'] = 'Driver sudah memiliki jadwal pada ' . ScheduleConflict::describe($driverConflict) . ' (' . $driverConflict->service_code . ').';
         if ($vehicleConflict) $conflictErrors['vehicle_id'] = 'Kendaraan sudah memiliki jadwal pada ' . ScheduleConflict::describe($vehicleConflict) . ' (' . $vehicleConflict->service_code . ').';
         if ($conflictErrors) return back()->withInput()->withErrors($conflictErrors);
 
         $rawToken = Str::random(64);
-        $service = DB::transaction(function () use ($data, $stops, $rawToken, $request, $contact, $startTime, $endTime) {
+        $service = DB::transaction(function () use ($data, $stops, $rawToken, $request, $contact, $startTime, $endTime, $vehicleUnit) {
             $service = TransportService::create([
                 'service_code' => 'TMS-' . now('Asia/Makassar')->format('ymd') . '-' . Str::upper(Str::random(5)),
                 'customer_name' => $data['customer_name'] ?? null,
@@ -275,6 +278,8 @@ class TmsController extends Controller
                 'notes' => $data['notes'] ?? null,
                 'driver_id' => $data['driver_id'],
                 'vehicle_id' => $data['vehicle_id'],
+                'vehicle_model_id' => $data['vehicle_id'],
+                'vehicle_unit_id' => $vehicleUnit->id,
                 'status' => 'Published',
                 'created_by' => $request->user()->id
             ]);
@@ -615,7 +620,7 @@ class TmsController extends Controller
     public function vehicles(Request $request)
     {
         $vehicles = Vehicle::orderBy('name')->paginate(20)->withQueryString();
-        $companyVehicles = Vehicle::query()->where('ownership_type', 'Company');
+        $companyVehicles = Vehicle::query();
         $vehicleStatusCounts = (clone $companyVehicles)
             ->selectRaw('status, COUNT(*) as aggregate')
             ->groupBy('status')
@@ -630,8 +635,7 @@ class TmsController extends Controller
             ->whereDate('service_end_date', '>=', $today)
             ->whereNotIn('status', ['Cancelled', 'Expired', 'Completed'])
             ->whereHas('vehicle', function ($query) {
-                $query->where('ownership_type', 'Company')
-                    ->whereNotIn('status', ['Maintenance', 'Inactive']);
+                $query->whereNotIn('status', ['Maintenance', 'Inactive']);
             })
             ->distinct()
             ->count('vehicle_id');
@@ -682,7 +686,7 @@ class TmsController extends Controller
 
             for ($date = $start->copy(); $date->lte($end); $date->addDay()) {
                 $calendarEvents[$date->format('Y-m-d')][] = [
-                    'vehicle_id' => $service->vehicle_id,
+                    'vehicle_id' => $service->vehicle_unit_id ?? $service->vehicle_id,
                     'vehicle' => $service->vehicle?->name ?? 'Kendaraan',
                     'plate' => $service->plate_number ?? '-',
                     'type' => $service->serviceType?->name ?? 'Layanan',
@@ -722,12 +726,12 @@ class TmsController extends Controller
     {
         $d = $r->validate([
             'name' => 'required|string|max:150',
-            'ownership_type' => ['required', Rule::in(['Company', 'Vendor'])],
             'capacity' => 'required|integer|min:1|max:100',
             'status' => ['required', Rule::in(['Available', 'Assigned', 'Maintenance', 'Inactive'])],
             'notes' => 'nullable|string|max:1000',
         ]);
-        Vehicle::create($d);
+        $vehicle = Vehicle::create($d);
+        VehicleModel::create(['id' => $vehicle->id, 'name' => $vehicle->name, 'capacity' => $vehicle->capacity, 'status' => $vehicle->status, 'notes' => $vehicle->notes]);
         return back()->with('success', 'Kendaraan disimpan.');
     }
     public function editVehicle(Vehicle $vehicle)
@@ -735,6 +739,7 @@ class TmsController extends Controller
         return view('vehicles.edit', [
             'vehicle' => $vehicle,
             'serviceCount' => $vehicle->services()->count(),
+            'vehicleUnits' => VehicleUnit::where('vehicle_model_id', $vehicle->id)->orderBy('plate_number')->get(),
         ]);
     }
     public function updateVehicle(Request $request, Vehicle $vehicle)
@@ -748,6 +753,7 @@ class TmsController extends Controller
         ]);
 
         $vehicle->update($data);
+        VehicleModel::whereKey($vehicle->id)->update(['name' => $vehicle->name, 'capacity' => $vehicle->capacity, 'status' => $vehicle->status, 'notes' => $vehicle->notes]);
 
         return redirect()->route('vehicles.index')->with('success', 'Data kendaraan berhasil diperbarui.');
     }
