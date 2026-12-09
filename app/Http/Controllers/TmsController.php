@@ -204,6 +204,38 @@ class TmsController extends Controller
         return view('services.index', compact('activeServices', 'historyServices', 'serviceStatusCounts', 'upcomingServiceCount', 'totalServiceCount'));
     }
 
+    public function destroyService(TransportService $service)
+    {
+        $deleted = DB::transaction(function () use ($service) {
+            $lockedService = TransportService::query()
+                ->whereKey($service->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Keep operational usage history intact; a service referenced by a usage log cannot be deleted.
+            if (DB::table('vehicle_usage_logs')
+                ->where('transport_service_id', $lockedService->id)
+                ->exists()) {
+                return false;
+            }
+
+            // Related itinerary, guest and SPK records follow their database cascade rules.
+            // The reservation record is retained; its service reference is set to null by the FK.
+            $lockedService->delete();
+
+            return true;
+        });
+
+        if (! $deleted) {
+            return back()->withErrors([
+                'service' => 'Layanan tidak dapat dihapus karena sudah memiliki catatan penggunaan kendaraan. Riwayat operasional harus tetap dipertahankan.',
+            ]);
+        }
+
+        return redirect()->route('services.index')
+            ->with('success', 'Layanan ' . $service->service_code . ' berhasil dihapus.');
+    }
+
     public function createService()
     {
         return view('services.create', [
