@@ -623,9 +623,9 @@ class TmsController extends Controller
         $vehicles = VehicleModel::with('units')->orderBy('name')->paginate(20)->withQueryString();
         $vehicleStatusCounts = VehicleUnit::query()
             ->join('vehicle_models', 'vehicle_models.id', '=', 'vehicle_units.vehicle_model_id')
-            ->selectRaw('vehicle_models.status, COUNT(vehicle_units.id) as aggregate')
+            ->selectRaw('vehicle_models.status as vehicle_status, COUNT(vehicle_units.id) as aggregate')
             ->groupBy('vehicle_models.status')
-            ->pluck('aggregate', 'status');
+            ->pluck('aggregate', 'vehicle_status');
         $totalVehicles = VehicleUnit::count();
         $maintenanceVehicles = (int) ($vehicleStatusCounts['Maintenance'] ?? 0);
         $inactiveVehicles = (int) ($vehicleStatusCounts['Inactive'] ?? 0);
