@@ -109,7 +109,7 @@ Route::middleware(['auth'])->group(function () {
         ->name('services.destroy');
 
     // Admin dan manager dapat mengelola data operasional (kecuali manajemen reservasi).
-    Route::middleware('role:admin,owner,manager')->group(function () {
+    Route::middleware('role:admin,manager')->group(function () {
         Route::get('/services/create', [TmsController::class, 'createService'])
             ->name('services.create');
         Route::post('/services', [TmsController::class, 'storeService'])
