@@ -134,21 +134,6 @@
                         </div>
 
                         <div class="service-create-field">
-                            <label for="ownership_type">Kepemilikan Kendaraan <span>*</span></label>
-                            <select id="ownership_type" name="ownership_type" required>
-                                <option value="Company" @selected(old('ownership_type', 'Company') === 'Company')>
-                                    Kendaraan Perusahaan
-                                </option>
-                                <option value="Vendor" @selected(old('ownership_type') === 'Vendor')>
-                                    Kendaraan Vendor
-                                </option>
-                            </select>
-                            @error('ownership_type')
-                                <small class="service-create-error">{{ $message }}</small>
-                            @enderror
-                        </div>
-
-                        <div class="service-create-field">
                             <label for="capacity">Kapasitas Penumpang <span>*</span></label>
                             <input id="capacity" name="capacity" type="number" min="1" max="100"
                                 value="{{ old('capacity', 6) }}" placeholder="Jumlah penumpang" required>
@@ -349,7 +334,7 @@
                             <thead>
                                 <tr>
                                     <th>Kendaraan</th>
-                                    <th>Kepemilikan</th>
+                                    <th>Unit / Nomor Polisi</th>
                                     <th>Kapasitas</th>
                                     <th>Status</th>
                                     <th>Aksi</th>
@@ -360,7 +345,7 @@
                                 @forelse ($vehicles as $v)
                                     <tr>
                                         <td><strong>{{ $v->name }}</strong></td>
-                                        <td>{{ $v->ownership_type === 'Vendor' ? 'Vendor' : 'Perusahaan' }}</td>
+                                        <td>{{ $v->vehicleModel?->units?->count() ?? 0 }} unit<br><small>{{ $v->vehicleModel?->units?->pluck('plate_number')->join(', ') ?: 'Belum ada unit terdaftar' }}</small></td>
                                         <td>{{ $v->capacity }} pax</td>
                                         <td>
                                             <span class="badge">{{ $v->status }}</span>
@@ -373,7 +358,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" style="text-align: center; padding: 28px;">
+                                        <td colspan="4" style="text-align: center; padding: 28px;">
                                             Belum ada kendaraan terdaftar.
                                         </td>
                                     </tr>
